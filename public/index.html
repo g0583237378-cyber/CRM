@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>CRM ימות המשיח</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0c0c10; --s1:#14141c; --s2:#1c1c28; --s3:#242434;
+  --border:#2a2a3c; --gold:#f0c060; --goldl:rgba(240,192,96,0.13);
+  --blue:#6ab0f5; --bluel:rgba(106,176,245,0.13);
+  --green:#5dca8a; --greenl:rgba(93,202,138,0.13);
+  --red:#f07070; --redl:rgba(240,112,112,0.13);
+  --purple:#b07af5; --purplel:rgba(176,122,245,0.13);
+  --text:#eeeef8; --t2:#7878a0; --t3:#44445a;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Heebo',sans-serif;background:var(--bg);color:var(--text);max-width:440px;margin:0 auto;min-height:100vh}
+
+/* HEADER */
+.hdr{background:var(--s1);border-bottom:1px solid var(--border);padding:13px 15px 11px;position:sticky;top:0;z-index:100}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.logo{font-size:15px;font-weight:900;letter-spacing:-.4px}
+.logo em{color:var(--gold);font-style:normal}
+.live{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--green);font-weight:700}
+.dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stat{background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:7px 4px;text-align:center}
+.stat-n{font-size:19px;font-weight:900;line-height:1;margin-bottom:1px}
+.stat-l{font-size:9px;color:var(--t2);font-weight:500}
+
+/* TABS */
+.tabs{display:flex;background:var(--s1);border-bottom:1px solid var(--border);position:sticky;top:94px;z-index:99}
+.tab{flex:1;padding:9px 2px;text-align:center;font-size:10px;font-weight:700;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;user-select:none}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.tab i{font-size:14px;display:block;margin-bottom:1px;font-style:normal}
+
+/* SCREENS */
+.screen{display:none;padding:11px;padding-bottom:85px}
+.screen.active{display:block}
+
+/* FILTER */
+.filters{display:flex;gap:5px;margin-bottom:11px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px}
+.filters::-webkit-scrollbar{display:none}
+.fbtn{flex-shrink:0;font-size:11px;font-weight:700;padding:5px 13px;border-radius:20px;border:1px solid var(--border);background:var(--s2);color:var(--t2);cursor:pointer;font-family:'Heebo',sans-serif;transition:all .15s}
+.fbtn.on{background:var(--goldl);border-color:var(--gold);color:var(--gold)}
+.fbtn:active{transform:scale(.95)}
+
+/* CALL CARD */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:8px;position:relative;overflow:hidden;animation:fi .25s ease}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.card.new{border-right:3px solid var(--gold)}
+.card.callback{border-right:3px solid var(--blue)}
+.card.handled{border-right:3px solid var(--green);opacity:.65}
+
+.new-pill{position:absolute;top:10px;left:11px;background:var(--goldl);color:var(--gold);font-size:9px;font-weight:800;padding:2px 8px;border-radius:10px;border:1px solid rgba(240,192,96,.25)}
+.returning-pill{position:absolute;top:10px;left:60px;background:var(--purplel);color:var(--purple);font-size:9px;font-weight:800;padding:2px 8px;border-radius:10px;border:1px solid rgba(176,122,245,.25)}
+
+.crow1{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px}
+.cphone{font-size:16px;font-weight:800;letter-spacing:.3px}
+.cname{font-size:12px;color:var(--t2);margin-top:2px;font-weight:500}
+.ctime{text-align:left;font-size:10px;color:var(--t3);line-height:1.5}
+.cext{font-size:10px;color:var(--t3);margin-bottom:7px}
+.cnote{font-size:12px;color:var(--t2);background:var(--s2);border-radius:8px;padding:7px 9px;margin-bottom:7px;line-height:1.4}
+
+/* ACTIONS */
+.cacts{display:flex;gap:5px;flex-wrap:wrap}
+.abtn{font-size:11px;font-weight:700;padding:5px 11px;border-radius:8px;border:none;cursor:pointer;font-family:'Heebo',sans-serif;transition:all .15s}
+.abtn:active{transform:scale(.93)}
+.a-dial{background:var(--greenl);color:var(--green)}
+.a-done{background:var(--greenl);color:var(--green)}
+.a-cb{background:var(--bluel);color:var(--blue)}
+.a-edit{background:var(--goldl);color:var(--gold)}
+.a-del{background:var(--redl);color:var(--red);margin-right:auto}
+
+/* INLINE EDIT */
+.iedit{display:none;margin-top:9px;flex-direction:column;gap:6px}
+.iedit.open{display:flex}
+.irow{display:flex;gap:6px}
+.iinput{flex:1;background:var(--s2);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-family:'Heebo',sans-serif;font-size:13px;color:var(--text);outline:none;direction:rtl;transition:border-color .2s}
+.iinput:focus{border-color:var(--gold)}
+.isave{background:var(--gold);color:#0c0c10;border:none;border-radius:8px;padding:8px 14px;font-family:'Heebo',sans-serif;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap}
+
+/* SEARCH */
+.sbar{background:var(--s1);border:1px solid var(--border);border-radius:10px;padding:9px 12px;display:flex;align-items:center;gap:8px;margin-bottom:11px}
+.sbar input{flex:1;background:none;border:none;outline:none;font-family:'Heebo',sans-serif;font-size:13px;color:var(--text);direction:rtl}
+.sbar input::placeholder{color:var(--t3)}
+
+/* CUSTOMER CARD */
+.custcard{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:11px}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#0c0c10;flex-shrink:0}
+.custinfo{flex:1;min-width:0}
+.custname{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.custphone{font-size:11px;color:var(--t2);margin-top:2px}
+.custmeta{font-size:10px;color:var(--t3);margin-top:3px}
+.custright{flex-shrink:0;text-align:left}
+.call-count{font-size:18px;font-weight:900;color:var(--gold);line-height:1}
+.call-count-l{font-size:9px;color:var(--t3)}
+
+/* SETUP */
+.scard{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:14px;margin-bottom:10px}
+.stitle{font-size:13px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.snum{background:var(--gold);color:#0c0c10;width:21px;height:21px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;flex-shrink:0}
+.sdesc{font-size:12px;color:var(--t2);line-height:1.6;margin-bottom:10px}
+.code{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:10px 12px;font-family:monospace;font-size:12px;color:var(--gold);direction:ltr;text-align:left;word-break:break-all;line-height:1.7;user-select:all}
+.cbtn{width:100%;margin-top:7px;padding:9px;background:var(--goldl);color:var(--gold);border:1px solid rgba(240,192,96,.25);border-radius:9px;font-family:'Heebo',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s}
+.cbtn:active{opacity:.7}
+.tip{font-size:11px;color:var(--gold);margin-top:8px;padding:7px 10px;background:var(--goldl);border-radius:8px;line-height:1.5}
+
+/* EMPTY */
+.empty{text-align:center;padding:45px 20px;color:var(--t3)}
+.empty i{font-size:42px;display:block;margin-bottom:11px;font-style:normal}
+.empty p{font-size:13px;font-weight:500;line-height:1.6}
+
+/* BOTTOM NAV */
+.bnav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:rgba(20,20,28,.97);backdrop-filter:blur(12px);border-top:1px solid var(--border);display:flex;z-index:200}
+.bitem{flex:1;padding:8px 4px 13px;text-align:center;cursor:pointer;user-select:none}
+.bitem i{font-size:18px;display:block;margin-bottom:2px;font-style:normal}
+.bitem span{font-size:9px;color:var(--t3);font-weight:700}
+.bitem.active span{color:var(--gold)}
+
+/* TOAST */
+.toast{position:fixed;top:15px;left:50%;transform:translateX(-50%) translateY(-70px);background:var(--green);color:#0c0c10;font-family:'Heebo',sans-serif;font-size:13px;font-weight:800;padding:9px 20px;border-radius:20px;z-index:999;transition:transform .3s ease;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* SECTION TITLE */
+.sec{font-size:11px;font-weight:700;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-top">
+    <div class="logo">🚗 <em>ימות</em>CRM</div>
+    <div class="live"><div class="dot"></div><span id="conn-status">מתחבר...</span></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="stat-n" style="color:var(--gold)" id="s-total">-</div><div class="stat-l">סה״כ שיחות</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--blue)" id="s-today">-</div><div class="stat-l">היום</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--red)" id="s-new">-</div><div class="stat-l">טרם טופלו</div></div>
+    <div class="stat"><div class="stat-n" style="color:var(--purple)" id="s-customers">-</div><div class="stat-l">לקוחות</div></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="goTab('calls',this)"><i>📞</i>שיחות</div>
+  <div class="tab" onclick="goTab('customers',this)"><i>👥</i>לקוחות</div>
+  <div class="tab" onclick="goTab('search',this)"><i>🔍</i>חיפוש</div>
+  <div class="tab" onclick="goTab('setup',this)"><i>⚙️</i>הגדרה</div>
+</div>
+
+<!-- CALLS -->
+<div class="screen active" id="screen-calls">
+  <div class="filters">
+    <button class="fbtn on" onclick="setF('all',this)">הכל</button>
+    <button class="fbtn" onclick="setF('new',this)">🔴 חדשות</button>
+    <button class="fbtn" onclick="setF('callback',this)">🔵 להחזיר</button>
+    <button class="fbtn" onclick="setF('handled',this)">✅ טופלו</button>
+    <button class="fbtn" onclick="setF('returning',this)">🔄 חוזרים</button>
+  </div>
+  <div id="calls-list"></div>
+</div>
+
+<!-- CUSTOMERS -->
+<div class="screen" id="screen-customers">
+  <div class="sec">לקוחות מזוהים</div>
+  <div id="customers-list"></div>
+</div>
+
+<!-- SEARCH -->
+<div class="screen" id="screen-search">
+  <div class="sbar">
+    <span style="color:var(--t3)">🔍</span>
+    <input type="text" placeholder="טלפון, שם או הערה..." id="search-q" oninput="doSearch()">
+  </div>
+  <div id="search-list"></div>
+</div>
+
+<!-- SETUP -->
+<div class="screen" id="screen-setup">
+
+  <div class="scard">
+    <div class="stitle"><span class="snum">1</span> הורד את הקבצים</div>
+    <div class="sdesc">הורד את חבילת הקבצים שקיבלת (yemot-crm.zip) ופתח אותה.</div>
+  </div>
+
+  <div class="scard">
+    <div class="stitle"><span class="snum">2</span> העלה ל-GitHub</div>
+    <div class="sdesc">
+      פתח חשבון חינמי ב-github.com, צור Repository חדש בשם <strong>yemot-crm</strong>, והעלה את כל הקבצים.
+    </div>
+  </div>
+
+  <div class="scard">
+    <div class="stitle"><span class="snum">3</span> פתח שרת ב-Render.com</div>
+    <div class="sdesc">
+      ב-render.com בחר <strong>New Web Service</strong>, חבר את ה-GitHub שלך, ובחר את ה-Repository.<br>
+      ודא שה-Start Command הוא:
+    </div>
+    <div class="code">node server.js</div>
+    <div class="tip">💡 Render נותן לך כתובת URL חינמית כמו: <strong>your-app.onrender.com</strong></div>
+  </div>
+
+  <div class="scard">
+    <div class="stitle"><span class="snum">4</span> כתובת ה-Webhook לימות המשיח</div>
+    <div class="sdesc">
+      אחרי שהשרת עולה, זו הכתובת שתכניס בימות המשיח:
+    </div>
+    <div class="code" id="webhook-display">https://YOUR-APP.onrender.com/webhook</div>
+    <button class="cbtn" onclick="copyWebhook()">📋 העתק כתובת</button>
+  </div>
+
+  <div class="scard">
+    <div class="stitle"><span class="snum">5</span> הגדרה בימות המשיח</div>
+    <div class="sdesc">
+      בניהול מערכת ימות המשיח, כנס לשלוחה הראשית (או לכל שלוחה שרוצים לעקוב). הוסף שורה בסוף הגדרות השלוחה:
+    </div>
+    <div class="code">api_link=https://YOUR-APP.onrender.com/webhook</div>
+    <div class="tip">✅ זה לא ישנה את התנהגות השלוחה — רק יתעד כל שיחה אוטומטית ב-CRM</div>
+  </div>
+
+  <div class="scard">
+    <div class="stitle"><span class="snum">6</span> בדיקה</div>
+    <div class="sdesc">התקשר למספר שלך — תוך שניות השיחה תופיע כאן אוטומטית 🎉</div>
+    <button class="cbtn" onclick="testCall()">🧪 הוסף שיחת דמו לבדיקה</button>
+  </div>
+
+</div>
+
+<div class="bnav">
+  <div class="bitem active" onclick="goTab('calls',this)"><i>📞</i><span>שיחות</span></div>
+  <div class="bitem" onclick="goTab('customers',this)"><i>👥</i><span>לקוחות</span></div>
+  <div class="bitem" onclick="goTab('search',this)"><i>🔍</i><span>חיפוש</span></div>
+  <div class="bitem" onclick="goTab('setup',this)"><i>⚙️</i><span>הגדרה</span></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let allCalls = [];
+let curFilter = 'all';
+
+function goTab(name, el) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab,.bitem').forEach(t => t.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.tab,.bitem').forEach(t => {
+    if (t.getAttribute('onclick') === `goTab('${name}',this)`) t.classList.add('active');
+  });
+  if (name === 'customers') loadCustomers();
+}
+
+function setF(f, btn) {
+  curFilter = f;
+  document.querySelectorAll('.fbtn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  renderCalls();
+}
+
+async function loadData() {
+  try {
+    const [cr, sr] = await Promise.all([fetch('/api/calls'), fetch('/api/stats')]);
+    allCalls = await cr.json();
+    const stats = await sr.json();
+    document.getElementById('s-total').textContent = stats.total;
+    document.getElementById('s-today').textContent = stats.today;
+    document.getElementById('s-new').textContent = stats.newToday;
+    document.getElementById('s-customers').textContent = stats.totalCustomers;
+    document.getElementById('conn-status').textContent = 'מחובר';
+    renderCalls();
+  } catch {
+    document.getElementById('conn-status').textContent = 'מצב דמו';
+    renderCalls();
+  }
+}
+
+function filteredCalls() {
+  if (curFilter === 'all') return allCalls;
+  if (curFilter === 'returning') return allCalls.filter(c => c.isReturning);
+  return allCalls.filter(c => c.status === curFilter);
+}
+
+function fmtPhone(p) {
+  if (!p) return '—';
+  p = String(p).replace(/\D/g,'');
+  if (p.length === 10) return p.slice(0,3)+'-'+p.slice(3,6)+'-'+p.slice(6);
+  return p;
+}
+
+function cardHTML(c) {
+  const leftPad = (c.status === 'new' ? 56 : 0) + (c.isReturning ? 56 : 0);
+  return `
+  <div class="card ${c.status}" id="card-${c.id}">
+    ${c.status === 'new' ? '<div class="new-pill">חדש</div>' : ''}
+    ${c.isReturning ? '<div class="returning-pill">חוזר</div>' : ''}
+    <div class="crow1">
+      <div>
+        <div class="cphone">${fmtPhone(c.phone)}</div>
+        ${c.name ? `<div class="cname">👤 ${c.name}</div>` : '<div class="cname" style="color:var(--t3)">לא מזוהה</div>'}
+      </div>
+      <div class="ctime">${c.date}<br>${c.time}</div>
+    </div>
+    ${c.extension ? `<div class="cext">📍 שלוחה ${c.extension}${c.did ? ' | '+c.did : ''}${c.prevCallsCount > 0 ? ' | '+c.prevCallsCount+' שיחות קודמות' : ''}</div>` : ''}
+    ${c.note ? `<div class="cnote">💬 ${c.note}</div>` : ''}
+    <div class="cacts">
+      <button class="abtn a-dial" onclick="dial('${c.phone}')">📞 חייג</button>
+      <button class="abtn a-edit" onclick="toggleEdit(${c.id})">✏️ עריכה</button>
+      ${c.status !== 'handled' ? `<button class="abtn a-done" onclick="setStatus(${c.id},'handled')">✅ טופל</button>` : ''}
+      ${c.status !== 'callback' ? `<button class="abtn a-cb" onclick="setStatus(${c.id},'callback')">🔵 להחזיר</button>` : ''}
+      <button class="abtn a-del" onclick="delCall(${c.id})">🗑️</button>
+    </div>
+    <div class="iedit" id="edit-${c.id}">
+      <div class="irow">
+        <input class="iinput" placeholder="שם לקוח" id="n-${c.id}" value="${c.name || ''}">
+      </div>
+      <div class="irow">
+        <input class="iinput" placeholder="הערה (רכב מבוקש, תאריכים...)" id="o-${c.id}" value="${c.note || ''}">
+        <button class="isave" onclick="saveEdit(${c.id})">💾 שמור</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderCalls() {
+  const list = document.getElementById('calls-list');
+  const data = filteredCalls();
+  if (!data.length) {
+    list.innerHTML = `<div class="empty"><i>${curFilter === 'new' ? '🔴' : '📞'}</i><p>${curFilter === 'new' ? 'אין שיחות חדשות' : 'אין שיחות'}<br><span style="font-size:11px">שיחות יופיעו כאן אוטומטית מימות המשיח</span></p></div>`;
+    return;
+  }
+  list.innerHTML = data.map(cardHTML).join('');
+}
+
+function toggleEdit(id) {
+  document.getElementById('edit-' + id).classList.toggle('open');
+}
+
+async function saveEdit(id) {
+  const name = document.getElementById('n-' + id).value.trim();
+  const note = document.getElementById('o-' + id).value.trim();
+  try {
+    await fetch('/api/calls/' + id, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({name, note}) });
+  } catch {}
+  const c = allCalls.find(x => x.id == id);
+  if (c) { c.name = name; c.note = note; }
+  // update all calls from same phone
+  if (name) allCalls.forEach(x => { if (x.phone === c?.phone && !x.name) x.name = name; });
+  renderCalls();
+  toast('✅ נשמר! השם שמור לשיחות עתידיות מאותו מספר');
+}
+
+async function setStatus(id, status) {
+  try {
+    await fetch('/api/calls/' + id, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({status}) });
+  } catch {}
+  const c = allCalls.find(x => x.id == id);
+  if (c) c.status = status;
+  renderCalls();
+  toast(status === 'handled' ? '✅ סומן כטופל' : '🔵 סומן להחזרה');
+}
+
+async function delCall(id) {
+  try { await fetch('/api/calls/' + id, {method:'DELETE'}); } catch {}
+  allCalls = allCalls.filter(c => c.id != id);
+  renderCalls();
+  toast('🗑️ נמחק');
+}
+
+function dial(phone) { window.location = 'tel:' + phone; }
+
+// CUSTOMERS
+async function loadCustomers() {
+  const list = document.getElementById('customers-list');
+  try {
+    const r = await fetch('/api/customers');
+    const data = await r.json();
+    if (!data.length) {
+      list.innerHTML = `<div class="empty"><i>👥</i><p>אין לקוחות מזוהים עדיין<br>הוסף שם לשיחה ויישמר אוטומטית</p></div>`;
+      return;
+    }
+    list.innerHTML = data.map(c => {
+      const initials = c.name.split(' ').map(w => w[0]).join('').slice(0,2);
+      return `
+      <div class="custcard">
+        <div class="avatar">${initials}</div>
+        <div class="custinfo">
+          <div class="custname">${c.name}</div>
+          <div class="custphone">${fmtPhone(c.phone)}</div>
+          <div class="custmeta">שיחה אחרונה: ${c.lastCall || '—'}</div>
+        </div>
+        <div class="custright">
+          <div class="call-count">${c.callsCount}</div>
+          <div class="call-count-l">שיחות</div>
+          <div style="margin-top:6px;cursor:pointer;font-size:18px" onclick="dial('${c.phone}')">📞</div>
+        </div>
+      </div>`;
+    }).join('');
+  } catch {
+    list.innerHTML = `<div class="empty"><i>👥</i><p>לא מחובר לשרת</p></div>`;
+  }
+}
+
+// SEARCH
+function doSearch() {
+  const q = document.getElementById('search-q').value.trim();
+  const list = document.getElementById('search-list');
+  if (!q) { list.innerHTML = ''; return; }
+  const res = allCalls.filter(c =>
+    (c.phone && c.phone.includes(q)) ||
+    (c.name && c.name.includes(q)) ||
+    (c.note && c.note.includes(q))
+  );
+  if (!res.length) {
+    list.innerHTML = `<div class="empty"><i>🔍</i><p>לא נמצאו תוצאות</p></div>`;
+    return;
+  }
+  list.innerHTML = res.map(cardHTML).join('');
+}
+
+// SETUP
+function copyWebhook() {
+  const url = window.location.origin + '/webhook';
+  navigator.clipboard.writeText(url).then(() => toast('📋 הועתק: ' + url));
+}
+
+function testCall() {
+  const phones = ['0521234567','0541112233','0508887766'];
+  const names = ['', 'יוסי כהן', ''];
+  const i = Math.floor(Math.random() * 3);
+  const c = {
+    id: Date.now(),
+    phone: phones[i],
+    did: '035000000',
+    extension: String(Math.ceil(Math.random()*3)),
+    time: new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}),
+    date: new Date().toLocaleDateString('he-IL'),
+    timestamp: new Date().toISOString(),
+    name: names[i],
+    note: '',
+    status: 'new',
+    isReturning: Math.random() > 0.6,
+    prevCallsCount: Math.floor(Math.random() * 5)
+  };
+  allCalls.unshift(c);
+  goTab('calls', document.querySelector('.tab'));
+  curFilter = 'all';
+  document.querySelectorAll('.fbtn')[0].click();
+  renderCalls();
+  toast('📞 שיחת דמו נוספה!');
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// AUTO REFRESH
+setInterval(loadData, 12000);
+loadData();
+document.getElementById('webhook-display').textContent = window.location.origin + '/webhook';
+</script>
+</body>
+</html>
